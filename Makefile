@@ -7,6 +7,7 @@ export GOCACHE := $(CURDIR)/.cache/build
 export TMPDIR := $(CURDIR)/.cache/tmp
 TUNNEL_CONSOLE_DESKTOP_IMAGE ?= go-tunnel-console-desktop:latest
 TUNNEL_CONSOLE_VNC_IMAGE ?= go-tunnel-console-vnc:latest
+TUNNEL_CONSOLE_BROWSER_DESKTOP_IMAGE ?= go-tunnel-console-browser-desktop:latest
 
 .PHONY: prepare build test vet linux install-tunnel docker-build docker-test desktop-build desktop-test browser-desktop-test check tidy vuln secrets
 prepare:
@@ -30,6 +31,7 @@ docker-build: prepare
 desktop-build: prepare
 	docker build --target desktop -t "$(TUNNEL_CONSOLE_DESKTOP_IMAGE)" .
 	docker build --target vnc -t "$(TUNNEL_CONSOLE_VNC_IMAGE)" .
+	docker build --target browser-desktop -t "$(TUNNEL_CONSOLE_BROWSER_DESKTOP_IMAGE)" .
 desktop-test: prepare
 	TUNNEL_CONSOLE_VNC_TEST=1 TUNNEL_CONSOLE_DESKTOP_IMAGE="$(TUNNEL_CONSOLE_DESKTOP_IMAGE)" TUNNEL_CONSOLE_VNC_IMAGE="$(TUNNEL_CONSOLE_VNC_IMAGE)" go test -race -count=1 -timeout=300s -run '^TestDockerVNC' -v ./cmd/tunnel-console-mcp
 browser-desktop-test:
