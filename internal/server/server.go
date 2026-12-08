@@ -55,6 +55,7 @@ func New(manager *remote.Manager) *mcp.Server {
 	registerFiles(s, manager)
 	registerDesktop(s, manager)
 	registerNativeDesktop(s, manager)
+	registerBrowserDesktop(s, manager)
 	bind(s, "signal-process", "Send INT, TERM or KILL to a positive process ID on a POSIX SSH host.", false,
 		func(ctx context.Context, in signalInput) (remote.CommandResult, error) {
 			return signal(ctx, manager, in)

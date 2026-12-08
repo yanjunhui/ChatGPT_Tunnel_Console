@@ -35,3 +35,5 @@ Native desktop and VNC are independently and explicitly enabled per SSH profile.
 The bundled desktop uses None authentication on loopback only, reached through SSH forwarding, with no published VNC port. Classic VncAuth's eight-byte password authentication does not replace encryption. SSH encrypts traffic only to the SSH host; if VNC is on another LAN host, that final segment is unencrypted. VNC TLS/VeNCrypt is unsupported, and the existing lack of SSH host-key verification still applies.
 
 Cancellation or network errors may follow partially delivered input. Releases are best effort and operations are not retried automatically. Inspect a fresh screenshot and verify results; successful input writes do not establish completion of a business operation.
+
+The optional [browser desktop handoff](docs/browser-desktop.md) creates a temporary public HTTPS endpoint through Cloudflare. Opt in only on a dedicated SSH account, keep the link private, and approve only an owner-supplied request number. No raw VNC or X11 port is published, and the browser profile remains private on the SSH host.

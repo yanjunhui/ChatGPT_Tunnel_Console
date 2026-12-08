@@ -19,6 +19,8 @@ ChatGPT Tunnel Console 将助手连接到 Linux 开发工作区或已有 SSH 主
 
 原生桌面通过 SSH 和 X11 操作。可选 VNC 工具既能连接自带桌面，也能接入兼容的现有 VNC 服务。设置方式与支持环境见[桌面指南](docs/desktop.zh-CN.md)。
 
+也可按需启用[浏览器远程桌面交接](docs/browser-desktop.zh-CN.md)，通过临时链接和一次性编号放行。
+
 ## 快速开始
 
 需要安装 Docker 和 Compose v2，并准备 OpenAI 隧道 ID，以及具有该隧道 **Read + Use** 权限的运行时 API Key。在 [OpenAI Platform 设置](https://platform.openai.com/settings/organization/tunnels)中创建隧道；账号条件与设置方法见[安装指南](docs/installation.zh-CN.md)。
@@ -100,7 +102,7 @@ OpenAI Tunnel <-- outbound HTTPS <-- tunnel-client
 | [命令、会话与文件](docs/usage.zh-CN.md) | 常用操作与工作目录行为 |
 | [ChatGPT 附件](docs/attachments.zh-CN.md) | 上传方法、目标路径和传输限制 |
 | [原生桌面](docs/desktop.zh-CN.md) · [VNC](docs/vnc.zh-CN.md) | 桌面配置、截图与输入 |
-| [配置参考](docs/configuration.zh-CN.md) · [工具参考](docs/tool-reference.zh-CN.md) | 命令行选项、TOML 配置和全部 21 个 MCP 工具 |
+| [配置参考](docs/configuration.zh-CN.md) · [工具参考](docs/tool-reference.zh-CN.md) | 命令行选项、TOML 配置和全部 25 个 MCP 工具 |
 | [故障排查](docs/troubleshooting.zh-CN.md) | 连接、工具发现、文件传输和桌面问题 |
 
 全部指南见[文档中心](docs/README.zh-CN.md)。开发环境与检查方法见[贡献指南](CONTRIBUTING.zh-CN.md)，版本变化见[更新记录](CHANGELOG.zh-CN.md)。

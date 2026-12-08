@@ -161,7 +161,7 @@ func (r dockerInitRig) checkWorker(t *testing.T) {
 	}
 	defer c.Close()
 	tools, err := c.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 21 {
+	if err != nil || len(tools.Tools) != 25 {
 		t.Fatalf("tool discovery: %+v %v", tools, err)
 	}
 	dockerCheckCommand(t, ctx, c)

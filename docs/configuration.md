@@ -131,3 +131,5 @@ docker compose exec -T mcp tunnel-client health --port 8080 --require-control-pl
 ```
 
 The health port must match the configured listener. Readiness may precede the first successful control-plane poll; require the poll check and inspect startup logs. Use the health command above for a running container: `doctor` can conflict with its occupied diagnostics port. After checking health, run a command through the plugin to verify SSH connectivity.
+
+Set `browser_desktop = true` at SSH profile level to opt into a [temporary browser handoff](browser-desktop.md).

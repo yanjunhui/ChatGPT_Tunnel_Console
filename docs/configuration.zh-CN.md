@@ -131,3 +131,5 @@ docker compose exec -T mcp tunnel-client health --port 8080 --require-control-pl
 ```
 
 端口须与配置匹配。ready 状态可能早于首次控制面成功轮询，因此应要求轮询检查并查看启动日志。运行中的容器使用上面的 health 命令，`doctor` 可能与其已占用的诊断端口冲突。健康检查后，通过插件执行一条命令，确认 SSH 连通。
+
+在 SSH 配置表一级设置 `browser_desktop = true`，显式启用[临时浏览器交接](browser-desktop.zh-CN.md).

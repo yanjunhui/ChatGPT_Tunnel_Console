@@ -1,0 +1,15 @@
+# Created by Yanjunhui
+# Add after compose.desktop.yaml. No host ports are published.
+# 在 compose.desktop.yaml 后叠加。不发布宿主机端口。
+services:
+  dev:
+    image: ${TUNNEL_CONSOLE_BROWSER_DESKTOP_IMAGE:-go-tunnel-console-browser-desktop:latest}
+    build:
+      target: browser-desktop
+    volumes:
+      - type: bind
+        source: ${TUNNEL_CONSOLE_CLOUDFLARED:?Set the path to a verified cloudflared executable}
+        target: /usr/local/bin/cloudflared
+        read_only: true
+        bind:
+          create_host_path: false
