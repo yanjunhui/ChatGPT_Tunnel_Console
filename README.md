@@ -61,7 +61,7 @@ make build
 ./bin/tunnel-console-mcp init
 ```
 
-Native builds require Go 1.26.10 or automatic toolchain download. The initializer configures SSH credentials and registers a system service. See [native installation](docs/installation.md#native-installation-for-existing-ssh-hosts) for supported platforms, service paths and manual operation.
+Native builds require Go 1.26.11 or automatic toolchain download. The initializer configures SSH credentials and registers a system service. See [native installation](docs/installation.md#native-installation-for-existing-ssh-hosts) for supported platforms, service paths and manual operation.
 
 ## Everyday workflows
 

@@ -63,7 +63,7 @@ make build
 ./bin/tunnel-console-mcp init
 ```
 
-原生构建需要 Go 1.26.10，或允许自动下载所需工具链。初始化器配置 SSH 凭据并注册系统服务。支持平台、服务路径和手工运行方式见[原生安装](docs/installation.zh-CN.md#原生运行连接现有-ssh-主机)。
+原生构建需要 Go 1.26.11，或允许自动下载所需工具链。初始化器配置 SSH 凭据并注册系统服务。支持平台、服务路径和手工运行方式见[原生安装](docs/installation.zh-CN.md#原生运行连接现有-ssh-主机)。
 
 ## 日常使用
 

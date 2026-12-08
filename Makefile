@@ -34,7 +34,7 @@ desktop-build: prepare
 	docker build --target browser-desktop -t "$(TUNNEL_CONSOLE_BROWSER_DESKTOP_IMAGE)" .
 desktop-test: prepare
 	TUNNEL_CONSOLE_VNC_TEST=1 TUNNEL_CONSOLE_DESKTOP_IMAGE="$(TUNNEL_CONSOLE_DESKTOP_IMAGE)" TUNNEL_CONSOLE_VNC_IMAGE="$(TUNNEL_CONSOLE_VNC_IMAGE)" go test -race -count=1 -timeout=300s -run '^TestDockerVNC' -v ./cmd/tunnel-console-mcp
-browser-desktop-test:
+browser-desktop-test: prepare
 	bash -n deploy/browser-desktop/tunnel-console-browser-desktop
 	node --test deploy/browser-desktop/gateway.test.js
 check: prepare

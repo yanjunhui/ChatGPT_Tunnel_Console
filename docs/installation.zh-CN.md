@@ -110,7 +110,7 @@ docker compose down                          # 删除容器并保留具名卷
 
 ## 原生运行，连接现有 SSH 主机
 
-支持 macOS/Linux 的 amd64/arm64。模块需要 Go 1.26.10 或更高版本；支持自动工具链的较早 Go 会按 `go.mod` 下载所需版本。Makefile 把构建、模块和临时缓存放在项目 `.cache/`。
+支持 macOS/Linux 的 amd64/arm64。模块需要 Go 1.26.11 或更高版本；支持自动工具链的较早 Go 会按 `go.mod` 下载所需版本。Makefile 把构建、模块和临时缓存放在项目 `.cache/`。
 
 ### 初始化并自动注册开机服务
 

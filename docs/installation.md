@@ -111,7 +111,7 @@ Both services use `restart: unless-stopped`. Docker manages recovery after proce
 
 ## Native installation for existing SSH hosts
 
-Supports macOS/Linux on amd64/arm64. The module requires Go 1.26.10 or newer; older Go versions with automatic toolchain support can download the toolchain requested by `go.mod`. The Makefile keeps build, module and temporary caches under `.cache/`.
+Supports macOS/Linux on amd64/arm64. The module requires Go 1.26.11 or newer; older Go versions with automatic toolchain support can download the toolchain requested by `go.mod`. The Makefile keeps build, module and temporary caches under `.cache/`.
 
 ### Initialize and register a boot service
 
