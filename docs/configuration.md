@@ -3,7 +3,7 @@
 
 English | [简体中文](configuration.zh-CN.md) | [Documentation](README.md)
 
-Configure SSH profiles, credentials and tunnel settings in TOML. This reference covers version 0.3.3. For a guided setup, start with [installation](installation.md); the examples below use placeholder values.
+Configure SSH profiles, credentials and tunnel settings in TOML. This reference covers version 0.4.0. For a guided setup, start with [installation](installation.md); the examples below use placeholder values.
 
 ## TOML configuration
 

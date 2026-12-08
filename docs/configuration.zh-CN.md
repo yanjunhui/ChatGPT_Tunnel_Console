@@ -3,7 +3,7 @@
 
 [English](configuration.md) | 简体中文 | [文档中心](README.zh-CN.md)
 
-通过 TOML 配置 SSH 连接、凭据和隧道。本文适用于 0.3.3；需要引导式设置时，从[安装指南](installation.zh-CN.md)开始。下文示例使用占位值。
+通过 TOML 配置 SSH 连接、凭据和隧道。本文适用于 0.4.0；需要引导式设置时，从[安装指南](installation.zh-CN.md)开始。下文示例使用占位值。
 
 ## TOML 配置
 

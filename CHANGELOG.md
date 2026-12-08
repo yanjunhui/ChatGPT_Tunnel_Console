@@ -3,9 +3,11 @@
 
 English | [简体中文](CHANGELOG.zh-CN.md)
 
-## Unreleased
+## 0.4.0 — 2026-12-08
 
 - Added an opt-in private browser desktop with temporary HTTPS handoff, browser-bound one-use approval, resumable browser state, and explicit shutdown.
+- Raise the build baseline to Go 1.26.11 to address GO-2026-6859.
+- Make browser-desktop checks runnable directly from a clean checkout.
 
 ## 0.3.3 — 2026-11-01
 
