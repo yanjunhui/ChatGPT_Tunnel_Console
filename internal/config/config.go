@@ -49,6 +49,7 @@ type Profile struct {
 	CommandTimeout string   `toml:"command_timeout"`
 	VNC            *VNC     `toml:"vnc,omitempty"`
 	Desktop        *Desktop `toml:"desktop,omitempty"`
+	BrowserDesktop bool     `toml:"browser_desktop"`
 }
 
 // Load reads a TOML file. Relative file paths resolve against that file.

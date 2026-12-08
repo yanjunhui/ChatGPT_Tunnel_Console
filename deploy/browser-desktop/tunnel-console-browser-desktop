@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# Created by Yanjunhui
+set -euo pipefail
+umask 077
+bin="$(cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)"
+root="${TUNNEL_CONSOLE_BROWSER_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/tunnel-console-browser}"
+state="$root/state"
+install -d -m 700 "$root" "$state" "$root/windows"
+chmod 700 "$root" "$state" "$root/windows"
+fail(){ printf '%s\n' "$*" >&2; exit 1; }
+deps(){ local x; for x in "$@"; do command -v "$x" >/dev/null || fail "Required executable not installed: $x"; done; }
+now_ms(){ python3 -c 'import time; print(time.time_ns() // 1000000)'; }
+record(){ printf '%s\n' "$2" > "$1/state.tmp"; mv -- "$1/state.tmp" "$1/status"; }
+valid_id(){ [[ "$1" =~ ^[0-9a-f]{24}$ ]] || fail "Invalid handoff identifier."; }
+known(){
+  valid_id "$1"
+  run="$root/windows/$1"
+  [[ -d "$run" && ! -L "$run" ]] || fail "Handoff not found."
+}
+
+desktop(){
+  deps Xvnc xauth openssl xfwm4 xdpyinfo
+  local browser
+  if command -v chromium >/dev/null; then browser=chromium
+  elif command -v google-chrome >/dev/null; then browser=google-chrome
+  else fail "Install Chromium or Google Chrome on the SSH host."; fi
+  exec 9>"$state/desktop.lock"
+  flock -n 9 || return 0
+  local n=140
+  while [[ -e /tmp/.X11-unix/X$n || -e /tmp/.X$n-lock ]]; do ((n+=1)); done
+  export DISPLAY=:$n XAUTHORITY="$state/xauthority"
+  touch "$XAUTHORITY"
+  xauth add "$DISPLAY" . "$(openssl rand -hex 16)"
+  pids=()
+  desktop_cleanup(){
+    local pid
+    for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+    for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null || true; done
+    rm -f -- "$state/display" "$state/rfb.sock" "$XAUTHORITY"
+  }
+  trap desktop_cleanup EXIT
+  trap 'exit 0' INT TERM HUP
+  rm -f -- "$state/rfb.sock"
+  Xvnc "$DISPLAY" -auth "$XAUTHORITY" -nolisten tcp -rfbport -1 -rfbunixpath "$state/rfb.sock" -rfbunixmode 0600 -SecurityTypes None -geometry 1366x900 -depth 24 >"$state/xvnc.log" 2>&1 9>&- &
+  local xp=$!; pids+=("$xp")
+  for _ in {1..40}; do [[ -S "$state/rfb.sock" ]] && xdpyinfo >/dev/null 2>&1 && break; sleep .2; done
+  test -S "$state/rfb.sock" && test "$(stat -c %a "$state/rfb.sock")" = 600 || fail "Private RFB socket unavailable."
+  xdpyinfo >/dev/null
+  xfwm4 --compositor=off >"$state/wm.log" 2>&1 9>&- & pids+=("$!")
+  "$browser" --disable-sync --disable-background-mode --no-first-run --no-default-browser-check --user-data-dir="$root/chrome" --start-maximized about:blank >"$state/browser.log" 2>&1 9>&- &
+  local bp=$!; pids+=("$bp")
+  printf '%s\n' "$DISPLAY" > "$state/display"
+  # If the browser or X server dies, clear readiness rather than serving a stale session.
+  wait -n "$xp" "$bp"
+}
+
+window(){
+  known "$1"
+  local mins="$2"
+  exec 9>"$state/window.lock"
+  if ! flock -n 9; then record "$run" busy; exit 1; fi
+  socketdir=$(mktemp -d /tmp/tc-browser.XXXXXXXX)
+  pids=()
+  window_cleanup(){
+    local pid
+    for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+    for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null || true; done
+    rm -f -- "$socketdir/ws" "$run/approved"
+    rmdir -- "$socketdir"
+    rm -rf -- "$run/codes"
+    local status; status=$(cat "$run/status")
+    case "$status" in failed|busy) ;; *) record "$run" closed ;; esac
+  }
+  trap window_cleanup EXIT
+  trap 'exit 0' INT TERM HUP
+  websockify --web /usr/share/novnc --unix-listen "$socketdir/ws" --unix-listen-mode 0600 --unix-target "$state/rfb.sock" >"$run/web.log" 2>&1 9>&- & pids+=("$!")
+  for _ in {1..25}; do [[ -S "$socketdir/ws" ]] && break; sleep .2; done
+  [[ -S "$socketdir/ws" ]] || { record "$run" failed; exit 2; }
+  node "$bin/gateway.js" "$run" "$socketdir/ws" "$mins" >"$run/gate.log" 2>&1 9>&- & local gate=$!; pids+=("$gate")
+  for _ in {1..25}; do [[ -s "$run/gate-port" ]] && break; sleep .2; done
+  [[ -s "$run/gate-port" ]] || { record "$run" failed; exit 2; }
+  local port; port=$(cat "$run/gate-port")
+  cloudflared tunnel --no-autoupdate --protocol http2 --url "http://127.0.0.1:$port" >"$run/tunnel.log" 2>&1 9>&- & local tunnel=$!; pids+=("$tunnel")
+  while kill -0 "$gate" 2>/dev/null && kill -0 "$tunnel" 2>/dev/null && [[ ! -e "$run/stop" ]]; do sleep .5; done
+  if [[ ! -s "$run/url" && ! -e "$run/stop" ]]; then record "$run" failed; fi
+}
+
+prove_public(){
+  local url="$1" host="${1#https://}" ip
+  # DNS can lag tunnel registration. Resolve via Cloudflare without replacing host DNS.
+  ip=$(curl -fsS --max-time 2 -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$host&type=A" |
+      python3 -c 'import ipaddress,json,sys; print(next(str(ipaddress.IPv4Address(x["data"])) for x in json.load(sys.stdin).get("Answer",[]) if x["type"]==1))' 2>/dev/null) || return 1
+  [[ "$(curl -fsS --max-time 2 --resolve "$host:443:$ip" "$url/healthz")" == tunnel-console-browser-desktop ]] || return 1
+  [[ "$(curl -sS --max-time 2 --resolve "$host:443:$ip" -o /dev/null -w '%{http_code}' "$url/vnc.html")" == 403 ]]
+}
+
+open_window(){
+  local mins="${1:-30}" id run url
+  [[ "$mins" =~ ^[1-9][0-9]?$ ]] && ((mins<=60)) || fail 'Minutes must be 1–60.'
+  deps flock nohup node python3 curl cloudflared websockify openssl
+  [[ -f /usr/share/novnc/vnc.html ]] || fail "Install noVNC assets at /usr/share/novnc."
+  if [[ ! -S "$state/rfb.sock" || ! -s "$state/display" ]]; then
+    nohup "$bin/tunnel-console-browser-desktop" desktop </dev/null >"$state/desktop.log" 2>&1 &
+    for _ in {1..35}; do [[ -S "$state/rfb.sock" && -s "$state/display" ]] && break; sleep .2; done
+  fi
+  [[ -S "$state/rfb.sock" && -s "$state/display" ]] || fail "Private desktop did not start; inspect desktop.log."
+  id=$(openssl rand -hex 12)
+  run="$root/windows/$id"
+  mkdir -m 700 -- "$run" "$run/codes"
+  record "$run" starting
+  nohup "$bin/tunnel-console-browser-desktop" _window "$id" "$mins" </dev/null >"$run/window.log" 2>&1 &
+  local attempts=0
+  while ((attempts++ < 20)); do
+    case "$(cat "$run/status")" in
+      busy) fail "Another handoff is already open on this host." ;;
+      failed|closed)
+        if grep -q 'status 429' "$run/tunnel.log" 2>/dev/null; then fail "Cloudflare Quick Tunnel rate-limited this request (429). Try later."; fi
+        fail "The temporary gateway or tunnel did not start." ;;
+    esac
+    url=$(grep -oE 'https://[a-z0-9-]+[.]trycloudflare[.]com' "$run/tunnel.log" 2>/dev/null | head -n1 || true)
+    if [[ -n "$url" ]] && prove_public "$url"; then
+      printf '%s\n' "$url" > "$run/url"
+      printf '{"id":"%s","url":"%s/","status":"awaiting","code_ttl_seconds":120}\n' "$id" "$url"
+      return 0
+    fi
+    sleep .7
+  done
+  touch "$run/stop"
+  fail "Public HTTPS verification timed out; requested tunnel shutdown."
+}
+
+approve(){
+  known "$1"
+  local code stamp prior old now
+  IFS= read -r code || fail "A browser code is required on stdin."
+  [[ "$code" =~ ^[0-9A-F]{10}$ ]] || fail "Invalid browser code."
+  exec 8>"$run/approval.lock"; flock 8
+  [[ -s "$run/url" && "$(cat "$run/status")" =~ ^(awaiting|disconnected)$ ]] || fail "Handoff is not accepting approval."
+  stamp=$(cat "$run/codes/$code" 2>/dev/null || true)
+  now=$(now_ms)
+  [[ "$stamp" =~ ^[0-9]{13}$ ]] && ((stamp>now)) || fail "Browser code is not pending or expired."
+  if [[ -s "$run/approved" ]]; then
+    prior=$(cat "$run/approved")
+    old=$(cat "$run/codes/$prior" 2>/dev/null || true)
+    if [[ "$prior" != "$code" && "$old" =~ ^[0-9]{13}$ ]] && ((old>now)); then fail "Another browser approval is still pending."; fi
+  fi
+  printf '%s\n' "$code" > "$run/approved.next"
+  mv -- "$run/approved.next" "$run/approved"
+  printf '{"id":"%s","status":"approved"}\n' "$1"
+}
+
+status(){
+  known "$1"
+  printf '{"id":"%s","status":"%s"}\n' "$1" "$(cat "$run/status")"
+}
+
+close_window(){
+  known "$1"
+  touch "$run/stop"
+  for _ in {1..30}; do
+    case "$(cat "$run/status")" in closed|failed|busy) status "$1"; return;; esac
+    sleep .2
+  done
+  fail "Close requested but not confirmed; check handoff status."
+}
+
+case "${1:-}" in
+  desktop) desktop ;;
+  _window) window "${2:-}" "${3:-}" ;;
+  open) open_window "${2:-}" ;;
+  approve) approve "${2:-}" ;;
+  status) status "${2:-}" ;;
+  close) close_window "${2:-}" ;;
+  *) fail 'Usage: tunnel-console-browser-desktop {open [minutes]|approve ID|status ID|close ID|desktop}' ;;
+esac

@@ -17,7 +17,7 @@ ChatGPT Tunnel Console connects your assistant to a Linux development workspace 
 | Linux desktops | Capture an X11 desktop and operate its mouse and keyboard directly from the conversation |
 | Multiple hosts | Select a named SSH profile for each operation |
 
-Native desktop controls use SSH and X11. Optional VNC tools connect to the bundled desktop or a compatible existing VNC server. See the [desktop guide](docs/desktop.md) for setup and supported environments.
+Native desktop controls use SSH and X11. Optional VNC tools connect to the bundled desktop or a compatible existing VNC server. See the [desktop guide](docs/desktop.md) or opt in to an [on-demand browser handoff](docs/browser-desktop.md) with a short-lived link and a one-use browser request number.
 
 ## Quick start
 
@@ -61,7 +61,7 @@ make build
 ./bin/tunnel-console-mcp init
 ```
 
-Native builds require Go 1.26.10 or automatic toolchain download. The initializer configures SSH credentials and registers a system service. See [native installation](docs/installation.md#native-installation-for-existing-ssh-hosts) for supported platforms, service paths and manual operation.
+Native builds require Go 1.26.11 or automatic toolchain download. The initializer configures SSH credentials and registers a system service. See [native installation](docs/installation.md#native-installation-for-existing-ssh-hosts) for supported platforms, service paths and manual operation.
 
 ## Everyday workflows
 
@@ -100,7 +100,7 @@ Callers have the SSH account's permissions, including sudo where configured. Cal
 | [Commands, sessions and files](docs/usage.md) | Common workflows and working-directory behavior |
 | [ChatGPT attachments](docs/attachments.md) | Uploads, destination paths and transfer limits |
 | [Native desktop](docs/desktop.md) · [VNC](docs/vnc.md) | Desktop setup, screenshots and input |
-| [Configuration](docs/configuration.md) · [Tool reference](docs/tool-reference.md) | CLI options, TOML settings and all 21 MCP tools |
+| [Configuration](docs/configuration.md) · [Tool reference](docs/tool-reference.md) | CLI options, TOML settings and all 25 MCP tools |
 | [Troubleshooting](docs/troubleshooting.md) | Connection, tool discovery, transfer and desktop problems |
 
 Browse the [documentation index](docs/README.md) for all guides. Development setup and checks are in [Contributing](CONTRIBUTING.md); release changes are in the [changelog](CHANGELOG.md).

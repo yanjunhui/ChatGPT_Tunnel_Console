@@ -1,7 +1,7 @@
 # Created by Yanjunhui
 FROM node:24-bookworm-slim AS node
 
-FROM golang:1.26.10-bookworm AS build
+FROM golang:1.26.11-bookworm AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -76,3 +76,12 @@ ENTRYPOINT ["/usr/bin/tini", "--", "x11vnc"]
 # Separate IPC namespaces require socket capture instead of MIT-SHM.
 # 独立 IPC 命名空间通过 socket 截图，不使用 MIT-SHM。
 CMD ["-display", ":1", "-localhost", "-no6", "-rfbport", "5901", "-nopw", "-forever", "-shared", "-noxdamage", "-noshm"]
+
+# Opt-in browser handoff; cloudflared is provided by the administrator.
+# 按需启用浏览器接管；管理员提供 cloudflared。
+FROM desktop AS browser-desktop
+RUN apt-get -o Acquire::Retries=3 update && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+    chromium chromium-sandbox tigervnc-standalone-server novnc websockify bash curl openssl xfwm4 xauth util-linux \
+    && rm -rf /var/lib/apt/lists/*
+COPY deploy/browser-desktop/ /usr/local/libexec/tunnel-console-browser/
+RUN ln -s /usr/local/libexec/tunnel-console-browser/tunnel-console-browser-desktop /usr/local/bin/tunnel-console-browser-desktop

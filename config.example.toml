@@ -33,6 +33,8 @@ connect_timeout = "15s"
 # 0s disables the command deadline; background sessions do not use this timeout.
 # 0s 禁用命令期限；后台会话不使用此超时。
 command_timeout = "60s"
+# Opt in after installing the browser helper. / 安装浏览器交接助手后可显式启用。
+# browser_desktop = true
 
 # Optional native X11 desktop; independent of VNC. / 可选原生 X11 桌面，独立于 VNC。
 # [profiles.server.desktop]

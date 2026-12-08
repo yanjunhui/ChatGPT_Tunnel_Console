@@ -3,6 +3,10 @@
 
 English | [简体中文](CHANGELOG.zh-CN.md)
 
+## Unreleased
+
+- Added an opt-in private browser desktop with temporary HTTPS handoff, browser-bound one-use approval, resumable browser state, and explicit shutdown.
+
 ## 0.3.3 — 2026-11-01
 
 - Accept identity-mapped DirectColor XWD produced by mixed-visual Xfce desktops, validating the complete color table before decoding.

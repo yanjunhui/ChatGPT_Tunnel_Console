@@ -3,7 +3,7 @@
 
 English | [简体中文](tool-reference.zh-CN.md) | [Documentation](README.md)
 
-Input parameters, successful results and errors for all 21 MCP tools in version 0.3.3. For common workflows, see the [usage guide](usage.md); defaults and profile settings are in the [configuration reference](configuration.md).
+Input parameters, successful results and errors for all 25 MCP tools. For common workflows, see the [usage guide](usage.md); defaults and profile settings are in the [configuration reference](configuration.md).
 
 ## Shared conventions
 
@@ -155,3 +155,14 @@ All four tools accept optional `profile`, require `vnc.enabled = true`, and use 
 Screenshots return native PNG only after full-frame coverage: at most 8192 per side, 8,388,608 total pixels and 16 MiB encoded PNG. Pointer coordinates start at the top left; the entire batch is validated against the current desktop before sending. Button bits are left 1/middle 2/right 4/up-scroll 8/down-scroll 16, zero releases, and a final release is automatic. Chords press in order and release in reverse. Text uses key events, treats CRLF as one Return and supports CR/LF and Tab; invalid UTF-8 and other controls fail. Clipboard is not used. Input results acknowledge writes only; capture again to confirm application state. Only screenshots are annotated read-only; input tools are not.
 
 Screenshot clients should display the image in `content[0]` and parse dimensions from `content[1].text`. Screenshot tools do not return `structuredContent`. SFTP downloads return both text JSON and typed structured results.
+
+## Browser desktop handoff
+
+`browser-desktop-open`, `browser-desktop-approve`, `browser-desktop-status`, `browser-desktop-close`. Open an on-demand HTTPS link, approve the owner-provided request number, check its state, or close it without stopping the private desktop. [Details](browser-desktop.md).
+
+| Tool | Required input | Result |
+| --- | --- | --- |
+| `browser-desktop-open` | None; optional `minutes` (1–60, defaults to 30) | Handoff `id`, HTTPS URL, state and two-minute code lifetime |
+| `browser-desktop-approve` | `id`, `code` | Approval state; no desktop or account access |
+| `browser-desktop-status` | `id` | Current connection state |
+| `browser-desktop-close` | `id` | Confirmed temporary link shutdown; private desktop stays up |

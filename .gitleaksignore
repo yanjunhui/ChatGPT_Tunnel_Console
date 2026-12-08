@@ -1,0 +1,4 @@
+# Created by Yanjunhui
+# RFC 6455 public sample WebSocket nonce in the original gateway test commit:
+# https://www.rfc-editor.org/rfc/rfc6455.html#section-1.2
+4f2f72a5404b7f7f43ee26f1f11c719d249f3c97:deploy/browser-desktop/gateway.test.js:generic-api-key:33
